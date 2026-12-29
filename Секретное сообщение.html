@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Секретное сообщение</title>
+<meta name="claude:search" content="Секретное сообщение в стиле терминала. Нажатие открывает сердце из слов I love you. Чёрный фон, красные и зелёные строки.">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--fg:#fff;--red:#ff6b7d;--btn:#950026;--green:#7dffa8}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:'Fira Code',monospace}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+#start{padding:16px;font-size:clamp(11px,3.4vw,18px);cursor:pointer}
+p{margin:0 0 .9em;min-height:1.3em}
+.r{color:var(--red);text-shadow:0 0 12px var(--red)}
+.g{color:var(--green);text-shadow:0 0 12px var(--green)}
+button{font:700 1em 'Fira Code',monospace;letter-spacing:.1em;color:var(--fg);background:var(--btn);border:2px solid var(--red);padding:1.3em 2em;margin:1em 0 2em;box-shadow:0 0 20px var(--btn);cursor:pointer}
+small{display:block;opacity:.85}
+#heart{display:none;width:100%;max-width:700px;max-height:100%;font-family:Arial,sans-serif;font-weight:700}
+#heart.on{display:block}
+#heart text{opacity:0;fill:#ff5a5f;text-anchor:middle;filter:drop-shadow(0 0 5px #c0002a);animation:in 1.6s forwards}
+@keyframes in{0%{opacity:0;fill:#fff}40%{opacity:1;fill:#fff}100%{opacity:1;fill:#ff5a5f}}
+</style>
+</head>
+<body>
+<div id="start">
+  <p class="r" id="l1"></p>
+  <p>[status] <span class="g">READY</span></p>
+  <p><i>&gt; Секретное сообщение для тебя, открой его</i></p>
+  <button>🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+  <small>(или просто нажми в любом месте)</small>
+</div>
+<svg id="heart" viewBox="0 650 1080 885" aria-label="Сердце из признаний в любви на разных языках"></svg>
+<script>
+const s='[system] Initializing heart.PROTOCOL_v2.0...';let i=0;
+const t=setInterval(()=>{l1.textContent=s.slice(0,++i);if(i>=s.length)clearInterval(t)},40);
+const L={d:'Ich liebe dich',t:'Ti amo',j:'愛してる',a:'Aku cinta kamu',h:'ฉันรักเธอ',e:'Te amo',f:"Je t'aime",k:'사랑해',g:"Σ' αγαπώ",v:'Anh yêu em',n:'Ik hou van jou',s:'Seni seviyorum',w:'Jag älskar dig',m:'मैं तुमसे प्यार करता हूँ',c:'我爱你',u:'Я тебе кохаю',p:'Eu te amo',r:'Я тебя люблю',i:'I love you',o:'Kocham cię'};
+// строка: y, затем буква-фраза и координата x
+const map=`680 d238 t373 g735 e894
+718 j161 a363 v684 n830 k953
+756 h118 e242 f357 k460 s688 t856 k976
+794 w122 m324 c480 d637 u773 h899 k1003
+832 m117 p279 c394 h490 e612 n738 s895 c1016
+870 r118 p281 e394 i493 r627 a793 s979
+908 h70 w192 d348 g753 i874 p1005
+945 m114 k251 u367 c769 v872 d1000
+983 u105 r272 n775 w962
+1021 f118 e221 g319 a875 c1001
+1058 g133 w266 p838 h960
+1096 s201 f773 t861 h945
+1134 k170 s883
+1171 k213 o857
+1210 u294 p826
+1247 t291 v775
+1286 o363 e753
+1322 n409 v688
+1361 t422 j517 v645
+1399 d503 t635
+1436 t490 f588
+1475 k545
+1511 k546`;
+const words=map.split('\n').flatMap(row=>{const [y,...c]=row.split(' ');return c.map(q=>({y:+y,x:+q.slice(1),s:L[q[0]]}))});
+let opened=false;
+document.addEventListener('click',()=>{
+  if(opened)return;opened=true;
+  start.style.display='none';heart.classList.add('on');
+  // заполняем середину сердца
+  const keys=Object.keys(L);let k=0;
+  [...new Set(words.map(w=>w.y))].filter(y=>y>800).forEach(y=>{
+    const xs=words.filter(w=>w.y===y).map(w=>w.x).sort((a,b)=>a-b);
+    for(let j=1;j<xs.length;j++){const gap=xs[j]-xs[j-1];if(gap<=210)continue;
+      const m=Math.round(gap/170)-1||1;
+      for(let q=1;q<=m;q++)words.push({y,x:xs[j-1]+gap*q/(m+1),s:L[keys[k++*7%keys.length]]});}
+  });
+  words.forEach((w,n)=>{const e=document.createElementNS(heart.namespaceURI,'text');
+    e.setAttribute('x',w.x);e.setAttribute('y',w.y+8);e.setAttribute('font-size',[23,20,18][n%3]);
+    e.textContent=w.s;e.style.animationDelay=(540-Math.abs(w.x-540))/55+Math.random()*.5+'s';heart.append(e);});
+});
+</script>
+</body>
+</html>
